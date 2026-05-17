@@ -1,0 +1,40 @@
+CXX ?= g++
+
+SRCDIR := src
+BLDDIR := build
+BINDIR := bin
+TARGET := $(BINDIR)/a
+
+SRC := $(wildcard $(SRCDIR)/*.cpp)
+OBJ := $(SRC:$(SRCDIR)/%.cpp=$(BLDDIR)/%.o)
+DEP := $(OBJ:.o=.d)
+
+CPPFLAGS :=
+CXXFLAGS := -O2 -Wall -Wextra -Wpedantic -MMD -MP
+LDFLAGS  := 
+LDLIBS   :=
+
+all: $(TARGET)
+
+$(TARGET): $(OBJ) | $(BINDIR)
+	$(CXX) $(LDFLAGS) $^ -o $@ $(LDLIBS)
+	
+$(BLDDIR)/%.o: $(SRCDIR)/%.cpp | $(BLDDIR)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -c $< -o $@
+
+$(BLDDIR) $(BINDIR):
+	mkdir -p $@
+
+-include $(DEP)
+
+run: $(TARGET)
+	./$(TARGET)
+
+debug: CXXFLAGS := -g -O0 -Wall -Wextra -Wpedantic -MMD -MP
+debug: $(TARGET)
+	gdb --args ./$(TARGET)
+
+clean:
+	rm -rf $(BLDDIR) $(BINDIR)
+
+.PHONY: all run debug clean
